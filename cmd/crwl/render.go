@@ -70,9 +70,9 @@ func renderReport(w io.Writer, r *Report, color bool) {
 	// Per-check lines, in the order the report already sorted them in.
 	fmt.Fprintln(w)
 	for _, c := range r.Checks {
-		mark, code := status(c.Score)
+		mark, code := status(c.Score, c.Bonus)
 		fmt.Fprintf(w, "  %s %s %s\n",
-			p.c(code, mark),
+			p.c(code, fmt.Sprintf("%-5s", mark)),
 			titlePad(c.Title),
 			p.c(dim, fmt.Sprintf("[%s]", c.Layer)),
 		)
@@ -83,8 +83,13 @@ func renderReport(w io.Writer, r *Report, color bool) {
 				detail(f.Detail, p),
 			)
 		}
+		// A missing scored check is a fix; a missing bonus is an optional add.
 		if c.Score < 1 && c.Remedy != "" {
-			fmt.Fprintf(w, "      %s %s\n", p.c(cyan, "fix"), p.c(dim, c.Remedy))
+			label := "fix"
+			if c.Bonus {
+				label = "add"
+			}
+			fmt.Fprintf(w, "      %s %s\n", p.c(cyan, label), p.c(dim, c.Remedy))
 		}
 	}
 
@@ -94,7 +99,21 @@ func renderReport(w io.Writer, r *Report, color bool) {
 	fmt.Fprintln(w)
 }
 
-func status(score float64) (mark, color string) {
+// status maps a check's score to a short marker and colour. Bonus checks are
+// additive-only: a missing one never counts against the grade, so it is shown
+// as a neutral "BONUS" (dim when unearned), never a red FAIL that would read as
+// a real problem.
+func status(score float64, bonus bool) (mark, color string) {
+	if bonus {
+		switch {
+		case score >= 1:
+			return "BONUS", green
+		case score > 0:
+			return "BONUS", yellow
+		default:
+			return "BONUS", dim
+		}
+	}
 	switch {
 	case score >= 1:
 		return "PASS", green

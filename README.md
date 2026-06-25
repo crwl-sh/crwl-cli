@@ -16,13 +16,20 @@ $ crwl example.com
   Structure  ####################  100
   Interface  ################....  78
 
-  PASS llms.txt present                 [discovery]
-  PASS robots.txt allows AI crawlers    [discovery]
-  WARN sitemap.xml present              [discovery]
+  PASS  llms.txt present                 [discovery]
+  PASS  robots.txt allows AI crawlers    [discovery]
+  WARN  sitemap.xml present              [discovery]
       ! no sitemap found
       fix Publish /sitemap.xml and reference it from robots.txt.
+  BONUS publishes an agent-skills index  [discovery]
+      - no agent-skills index (optional, emerging)
+      add Publish /.well-known/agent-skills/index.json so agents can load your skills.
   ...
 ```
+
+`PASS`/`WARN`/`FAIL` are scored checks that move your grade. `BONUS` marks
+optional, emerging signals: earning one lifts you toward an A, missing one never
+counts against you, so it is never shown as a failure.
 
 ## Install
 

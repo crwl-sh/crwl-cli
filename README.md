@@ -6,6 +6,8 @@ straight from your terminal, plus the exact files to fix what is wrong.
 
 Single static binary, no third-party dependencies.
 
+![crwl scoring example.com (18/100 grade F) and crwl.sh (97/100 grade A) with the --summary flag](./docs/demo.gif)
+
 ```
 $ crwl example.com
 

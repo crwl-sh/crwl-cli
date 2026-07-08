@@ -50,22 +50,7 @@ func sevColor(s string) string {
 
 func renderReport(w io.Writer, r *Report, color bool) {
 	p := painter{on: color}
-
-	fmt.Fprintln(w)
-	fmt.Fprintf(w, "  %s  %s\n", p.c(bold, "crwl"), p.c(dim, r.Target))
-	fmt.Fprintf(w, "  %s %s   %s %s %s\n",
-		p.c(bold+gradeColor(r.Grade), fmt.Sprintf("%d/100", r.Score)),
-		p.c(gradeColor(r.Grade), "grade "+r.Grade),
-		p.c(dim, "profile "+r.Profile),
-		p.c(dim, fmt.Sprintf("%d page(s)", r.PagesScanned)),
-		p.c(dim, r.ScannedAt.Format("2006-01-02 15:04 MST")),
-	)
-
-	// Layer bars.
-	fmt.Fprintln(w)
-	for _, l := range r.Layers {
-		fmt.Fprintf(w, "  %-10s %s %3d\n", titleCase(l.Layer), bar(l.Score, p), l.Score)
-	}
+	renderHeader(w, r, p)
 
 	// Per-check lines, in the order the report already sorted them in.
 	fmt.Fprintln(w)
@@ -97,6 +82,65 @@ func renderReport(w io.Writer, r *Report, color bool) {
 		fmt.Fprintf(w, "\n  %s\n", p.c(dim, fmt.Sprintf("not applicable to a %s site: %s", r.Profile, strings.Join(r.Skipped, ", "))))
 	}
 	fmt.Fprintln(w)
+}
+
+// renderHeader prints the identity line, the score line, and the layer bars:
+// the part of the report that answers "how ready is this site" at a glance.
+func renderHeader(w io.Writer, r *Report, p painter) {
+	fmt.Fprintln(w)
+	fmt.Fprintf(w, "  %s  %s\n", p.c(bold, "crwl"), p.c(dim, r.Target))
+	fmt.Fprintf(w, "  %s %s   %s %s %s\n",
+		p.c(bold+gradeColor(r.Grade), fmt.Sprintf("%d/100", r.Score)),
+		p.c(gradeColor(r.Grade), "grade "+r.Grade),
+		p.c(dim, "profile "+r.Profile),
+		p.c(dim, fmt.Sprintf("%d page(s)", r.PagesScanned)),
+		p.c(dim, r.ScannedAt.Format("2006-01-02 15:04 MST")),
+	)
+
+	fmt.Fprintln(w)
+	for _, l := range r.Layers {
+		fmt.Fprintf(w, "  %-10s %s %3d\n", titleCase(l.Layer), bar(l.Score, p), l.Score)
+	}
+}
+
+// renderSummary prints the header plus one line of check counts, for a quick
+// look or a CI log where the full per-check detail would be noise.
+func renderSummary(w io.Writer, r *Report, color bool) {
+	p := painter{on: color}
+	renderHeader(w, r, p)
+
+	var pass, warn, fail, bonusEarned, bonusTotal int
+	for _, c := range r.Checks {
+		if c.Bonus {
+			bonusTotal++
+			if c.Score >= 1 {
+				bonusEarned++
+			}
+			continue
+		}
+		switch {
+		case c.Score >= 1:
+			pass++
+		case c.Score > 0:
+			warn++
+		default:
+			fail++
+		}
+	}
+
+	warnCode, failCode := dim, dim
+	if warn > 0 {
+		warnCode = yellow
+	}
+	if fail > 0 {
+		failCode = red
+	}
+	fmt.Fprintf(w, "\n  %s   %s   %s   %s\n\n",
+		p.c(green, fmt.Sprintf("%d passed", pass)),
+		p.c(warnCode, fmt.Sprintf("%d warned", warn)),
+		p.c(failCode, fmt.Sprintf("%d failed", fail)),
+		p.c(dim, fmt.Sprintf("bonus %d/%d earned", bonusEarned, bonusTotal)),
+	)
 }
 
 // status maps a check's score to a short marker and colour. Bonus checks are

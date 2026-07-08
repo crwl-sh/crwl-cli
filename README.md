@@ -52,6 +52,7 @@ crwl <url|host> [flags]
   -o <file>        also save the report to a file (.json -> JSON, else text)
   -pages <n>       maximum pages to crawl (0 = all discovered; 1 = homepage only)
   -min <0-100>     minimum score to exit 0; below this exits 2 (CI gate)
+  -summary         print only the score, layer bars, and check counts
   -timeout <dur>   overall timeout for the request (default 120s)
   -no-color        disable ANSI colour
 ```
@@ -63,6 +64,7 @@ crwl example.com
 crwl https://example.com -o report.json     # show on screen and save
 crwl example.com -pages 50                   # crawl up to 50 pages
 crwl example.com -min 80                     # fail CI if score < 80
+crwl example.com -summary                    # just the score and layer bars
 ```
 
 Exit codes: `0` score met the threshold, `2` score below `-min`, `1` usage or

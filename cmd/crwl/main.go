@@ -30,6 +30,7 @@ func run() int {
 		pages   = flag.Int("pages", 0, "maximum pages to crawl (0 = all discovered; 1 = homepage only)")
 		timeout = flag.Duration("timeout", 120*time.Second, "overall timeout for the scan request")
 		noColor = flag.Bool("no-color", false, "disable ANSI colour in the terminal report")
+		summary = flag.Bool("summary", false, "print only the score, layer bars, and check counts")
 	)
 	flag.Usage = usage
 	flag.Parse()
@@ -84,6 +85,8 @@ func run() int {
 			fmt.Fprintf(os.Stderr, "crwl: %v\n", err)
 			return 1
 		}
+	} else if *summary {
+		renderSummary(os.Stdout, report, !*noColor && isTerminalFile(os.Stdout))
 	} else {
 		renderReport(os.Stdout, report, !*noColor && isTerminalFile(os.Stdout))
 	}
@@ -135,6 +138,7 @@ Examples:
   crwl https://example.com --json -o report.json
   crwl example.com --pages 50          # crawl up to 50 pages
   crwl example.com --min 80            # exit 2 if score < 80 (CI gate)
+  crwl example.com --summary           # just the score and layer bars
 
 Flags:
 `)

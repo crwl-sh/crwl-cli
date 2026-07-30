@@ -58,8 +58,13 @@ func run() int {
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
 
+	// Respects the --no-color flag, the NO_COLOR convention (https://no-color.org,
+	// honored by ripgrep, eza, bat, and most modern CLIs), and whether stdout is
+	// actually a terminal.
+	useColor := !*noColor && os.Getenv("NO_COLOR") == "" && isTerminalFile(os.Stdout)
+
 	// Scan via the API in the background so we can animate a spinner while it runs.
-	sp := newSpinner("scanning " + target)
+	sp := newSpinner("scanning "+target, useColor)
 	sp.start()
 	type res struct {
 		report *Report
@@ -86,9 +91,9 @@ func run() int {
 			return 1
 		}
 	} else if *summary {
-		renderSummary(os.Stdout, report, !*noColor && isTerminalFile(os.Stdout))
+		renderSummary(os.Stdout, report, useColor)
 	} else {
-		renderReport(os.Stdout, report, !*noColor && isTerminalFile(os.Stdout))
+		renderReport(os.Stdout, report, useColor)
 	}
 
 	// Optional save to a file, in addition to the view above.

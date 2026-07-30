@@ -18,6 +18,7 @@ func runFix(args []string) int {
 		pages   = fs.Int("pages", 0, "maximum pages to crawl (0 = all discovered)")
 		timeout = fs.Duration("timeout", 120*time.Second, "overall timeout for the request")
 		dryRun  = fs.Bool("dry-run", false, "list what would be generated without writing files")
+		noColor = fs.Bool("no-color", false, "disable ANSI colour in the spinner")
 	)
 	fs.Usage = func() {
 		fmt.Fprint(os.Stderr, `crwl fix - generate ready-to-commit fixes for a site
@@ -55,7 +56,8 @@ Flags:
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
 
-	sp := newSpinner("scanning " + target)
+	useColor := !*noColor && os.Getenv("NO_COLOR") == "" && isTerminalFile(os.Stderr)
+	sp := newSpinner("scanning "+target, useColor)
 	sp.start()
 	report, files, err := fixFiles(ctx, target, *pages)
 	sp.finish()

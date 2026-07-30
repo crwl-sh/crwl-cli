@@ -16,10 +16,11 @@ type spinner struct {
 	stop  chan struct{}
 	done  sync.WaitGroup
 	on    bool
+	color bool
 }
 
-func newSpinner(label string) *spinner {
-	return &spinner{label: label, stop: make(chan struct{}), on: isTerminalFile(os.Stderr)}
+func newSpinner(label string, color bool) *spinner {
+	return &spinner{label: label, stop: make(chan struct{}), on: isTerminalFile(os.Stderr), color: color}
 }
 
 func (s *spinner) start() {
@@ -40,8 +41,12 @@ func (s *spinner) start() {
 				return
 			case <-t.C:
 				frame := brailleFrames[i%len(brailleFrames)]
-				fmt.Fprintf(os.Stderr, "\r\033[36m%c\033[0m %s  \033[2m%.0fs\033[0m",
-					frame, s.label, time.Since(start).Seconds())
+				if s.color {
+					fmt.Fprintf(os.Stderr, "\r\033[36m%c\033[0m %s  \033[2m%.0fs\033[0m",
+						frame, s.label, time.Since(start).Seconds())
+				} else {
+					fmt.Fprintf(os.Stderr, "\r%c %s  %.0fs", frame, s.label, time.Since(start).Seconds())
+				}
 				i++
 			}
 		}

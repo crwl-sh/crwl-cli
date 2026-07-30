@@ -59,6 +59,10 @@ crwl <url|host> [flags]
   -no-color        disable ANSI colour
 ```
 
+Colour also turns off automatically when output isn't a terminal (piped, redirected,
+or in CI), or when the [`NO_COLOR`](https://no-color.org) environment variable is
+set to any non-empty value.
+
 Examples:
 
 ```

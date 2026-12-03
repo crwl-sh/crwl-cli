@@ -1,5 +1,9 @@
 # crwl
 
+[![release](https://img.shields.io/github/v/release/crwl-sh/crwl-cli?label=release)](https://github.com/crwl-sh/crwl-cli/releases)
+[![ci](https://img.shields.io/github/actions/workflow/status/crwl-sh/crwl-cli/ci.yml?branch=main&label=ci)](https://github.com/crwl-sh/crwl-cli/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-Apache%202.0-blue)](./LICENSE)
+
 Score any site or API on how well AI agents and answer engines (ChatGPT, Claude,
 Perplexity, and crawlers like GPTBot and ClaudeBot) can find, read, and call it,
 straight from your terminal, plus the exact files to fix what is wrong.
@@ -77,6 +81,17 @@ Exit codes: `0` score met the threshold, `2` score below `-min`, `1` usage or
 request error. The `-min` gate drops it cleanly into CI to fail a build when a
 deploy regresses your agent readiness.
 
+### In GitHub Actions
+
+Set `CRWL_INSTALL_DIR` so the install works without sudo, then add that
+directory to PATH if the installer says it is missing. The job fails when the
+score is below `-min`.
+
+```yaml
+- run: curl -fsSL https://crwl.sh/install | CRWL_INSTALL_DIR="$HOME/.local/bin" sh
+- run: export PATH="$HOME/.local/bin:$PATH" && crwl example.com -min 80
+```
+
 ### Generating fixes
 
 `crwl fix <url>` writes a ready-to-commit file for each failing check, built
@@ -104,4 +119,4 @@ an A means strong across every layer.
 
 ## License
 
-Apache-2.0. See [`LICENSE`](LICENSE).
+Apache-2.0. See [`LICENSE`](LICENSE). Built by [Alok Ranjan](https://alokranjan.me/).
